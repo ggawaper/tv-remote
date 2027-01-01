@@ -1,0 +1,18 @@
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import assert from 'node:assert/strict';
+const js=readFileSync(new URL('../pwa/docs/app.js',import.meta.url),'utf8');
+const ctx={localStorage:{}};
+runInNewContext(js.slice(js.indexOf('function localIP'),js.indexOf('function drawTVs')),ctx);
+for(const ip of ['10.0.0.9','192.168.50.21','172.31.0.254'])assert.ok(ctx.localIP(ip));
+for(const ip of ['10.0.00.9','192.168.50.300','172.32.0.1','8.8.8.8','192.168.1.1/example'])assert.ok(!ctx.localIP(ip));
+ctx.saveTV('192.168.50.21','Гостиная');
+ctx.saveTV('192.168.50.22','Кухня');
+ctx.saveTV('192.168.50.22','Спальня');
+assert.equal(ctx.tvList().length,2);
+assert.equal(ctx.tvList()[1][1],'Спальня');
+ctx.saveTV('192.168.50.21',null);
+assert.equal(ctx.tvList().length,1);
+ctx.localStorage.televisions='{"invalid":"external"}';
+assert.equal(ctx.tvList().length,0);
+console.log('PWA TV list OK');

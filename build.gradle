@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' version '8.5.2' }
+
+android {
+    namespace 'app.remote.living'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'app.remote.living'
+        minSdk 26
+        targetSdk 34
+        versionCode 14
+        versionName '0.11.0'
+    }
+    buildFeatures { buildConfig true }
+    sourceSets.main.java.srcDir 'shared'
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    implementation 'com.google.protobuf:protobuf-java:3.25.8'
+    implementation 'com.squareup.okhttp3:okhttp:3.14.9'
+    implementation 'com.squareup.okio:okio:1.17.2'
+}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111518"><meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="180.png">
+<link rel="icon" href="192.png"><link rel="stylesheet" href="style.css">
+<title>ТВ Пульт</title></head>
+<body><main>
+<header><button id="device"><i></i><span>ТВ Пульт<small id="status">Подключить ТВ</small></span>⌄</button>
+<div class="tools"><button id="keyboard" aria-label="Клавиатура" data-icon="keyboard"></button>
+<button id="power" data-key="POWER" aria-label="Питание"></button></div></header>
+<nav><button id="smart" aria-pressed="true">Smart</button><button id="full" aria-pressed="false">Полный</button><button id="mouse" aria-pressed="false">Курсор</button></nav>
+<section id="apps"></section>
+<div id="pointerPanel">
+ <div id="surface" aria-label="Тачпад для браузера">
+  <div id="aim"></div>
+  <strong>Двигайте одним пальцем</strong>
+  <span>Касание — клик · Два пальца — прокрутка</span>
+  <span>Удерживайте и ведите, чтобы перетащить</span>
+ </div>
+ <div class="mouseKeys">
+  <button data-key="BACK" aria-label="Назад"></button>
+  <button id="clickAt">Клик</button>
+  <button id="centerAt" aria-label="Вернуть курсор в центр" data-icon="center"></button>
+  <button id="pageUp" aria-label="Прокрутить вверх" data-icon="UP"></button>
+  <button id="pageDown" aria-label="Прокрутить вниз" data-icon="DOWN"></button>
+ </div>
+</div>
+<div id="pad">
+<button data-key="UP" aria-label="Вверх"></button><button data-key="LEFT" aria-label="Влево"></button>
+<button data-key="ENTER">OK</button><button data-key="RIGHT" aria-label="Вправо"></button><button data-key="DOWN" aria-label="Вниз"></button>
+</div>
+<div class="controls">
+<section class="row"><button data-key="BACK" aria-label="Назад"></button><button data-key="HOME" aria-label="Домой"></button><button data-key="MUTE" aria-label="Без звука"></button></section>
+<section class="row volume"><button data-key="VOLUME_DOWN" aria-label="Тише">−</button><button data-key="PLAY_PAUSE" aria-label="Пауза или воспроизведение"></button><button data-key="VOLUME_UP" aria-label="Громче">+</button></section>
+<section class="row extra"><button data-key="REWIND" aria-label="Перемотка назад"></button><button data-key="PLAY" aria-label="Пуск"></button><button data-key="PAUSE" aria-label="Пауза"></button><button data-key="STOP" aria-label="Стоп"></button><button data-key="FASTFORWARD" aria-label="Перемотка вперёд"></button></section>
+<section class="row extra channels"><button data-key="CHANNEL_DOWN">CH −</button><button id="more">123 · ТВ</button><button data-key="CHANNEL_UP">CH +</button></section>
+<button id="library" class="extra">Все приложения</button>
+</div>
+<section id="numbers" class="extra">
+<button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
+<button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
+<button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
+<button data-key="DELETE" aria-label="Удалить цифру">⌫</button><button data-key="0">0</button><button data-key="ENTER">OK</button>
+</section>
+<section id="functions" class="extra">
+<button data-key="INPUT_HUB">Источник</button><button data-key="GUIDE">Телегид</button><button data-key="MENU">Меню</button><button data-key="INFO">Инфо</button>
+<button data-key="RED" aria-label="Красная"></button><button data-key="GREEN" aria-label="Зелёная"></button><button data-key="YELLOW" aria-label="Жёлтая"></button><button data-key="BLUE" aria-label="Синяя"></button>
+</section>
+</main>
+<dialog id="keys"><button class="close" aria-label="Закрыть">×</button><h2>Кнопки ТВ</h2></dialog>
+<dialog id="pairing"><button class="close" aria-label="Закрыть">×</button><h2>Кнопки Android TV</h2>
+<p id="pairInfo"></p><form id="pairForm"><input id="pairCode" aria-label="Код Android TV" autocapitalize="characters" maxlength="6" autocomplete="off" placeholder="6 символов с экрана ТВ" required pattern="[0-9a-fA-F]{6}"><button class="primary">Подтвердить</button></form>
+<button id="pairStart" class="primary">Показать код на ТВ</button></dialog>
+<dialog id="settings"><button class="close" aria-label="Закрыть">×</button><h2>Подключение</h2>
+<div id="savedTVs"></div><p id="guide"></p><form id="connect"><input id="address" required autocomplete="off" aria-label="Адрес или код с ТВ"><button class="primary" id="go">Подключить</button></form>
+<p id="notice"></p><button id="demo">Демо без телевизора</button><button id="forget" hidden>Забыть телевизор</button></dialog>
+<dialog id="picker"><button class="close" aria-label="Закрыть">×</button><h2 id="heading">Приложения</h2>
+<section id="colors" hidden>
+ <div id="sample"></div>
+ <div class="colorFields"><label>Фон кнопки<input id="fill" type="color"></label><label>Название<input id="ink" type="color"></label></div>
+ <small id="contrast" hidden>Название может быть трудно прочитать</small>
+ <div class="colorFields"><button id="resetColors">Автоцвета</button><button class="primary" id="saveColors">Сохранить</button></div>
+ <h3>Заменить приложение</h3>
+</section><div id="list"></div></dialog>
+<dialog id="typing"><button class="close" aria-label="Закрыть">×</button><h2>Клавиатура</h2>
+<p>Текст заменяет содержимое активного поля на ТВ. Ввод паролей недоступен.</p>
+<form id="send"><input type="text" id="entry" autocomplete="off" maxlength="4000" placeholder="Текст для ТВ" enterkeyhint="send"><button class="primary">Готово</button></form></dialog>
+<output hidden></output><script src="app.js"></script></body></html>

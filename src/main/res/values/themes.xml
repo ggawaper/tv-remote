@@ -1,0 +1,20 @@
+<resources>
+    <style name="Graphite" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#94F3CF</item>
+        <item name="android:alertDialogTheme">@style/GraphiteDialog</item>
+        <item name="android:windowBackground">#15191E</item>
+    </style>
+    <style name="Porcelain" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#5246D9</item>
+        <item name="android:alertDialogTheme">@style/PorcelainDialog</item>
+        <item name="android:windowBackground">#FBFAF7</item>
+    </style>
+    <style name="GraphiteDialog" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#94F3CF</item>
+        <item name="android:windowBackground">@drawable/dialog_graphite</item>
+    </style>
+    <style name="PorcelainDialog" parent="android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#5246D9</item>
+        <item name="android:windowBackground">@drawable/dialog_porcelain</item>
+    </style>
+</resources>

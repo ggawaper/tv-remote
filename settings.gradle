@@ -1,0 +1,4 @@
+pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+rootProject.name = 'TVRemote'
+include ':receiver'
+dependencyResolutionManagement { repositories { google(); mavenCentral() } }
