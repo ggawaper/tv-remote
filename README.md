@@ -2,7 +2,7 @@
 
 Пульт для телевизора на Android-смартфоне, планшете или в браузере. Можно переключаться между телевизорами, вводить текст с телефона, запускать приложения и управлять курсором в браузере ТВ. Набор функций зависит от платформы и способа подключения.
 
-**[Скачать версию 0.11.0](https://github.com/ggawaper/tv-remote/releases/tag/v0.11.0)** · [Попробовать демо](https://ggawaper.github.io/hyundai-tv-remote/) · [Выбрать способ подключения](guide/devices.md) · [Решить проблему](guide/help.md) · [Собрать из исходников](guide/build.md)
+**[Сайт проекта](https://ggawaper.github.io/tv-remote/)** · **[Скачать версию 0.11.0](https://github.com/ggawaper/tv-remote/releases/tag/v0.11.0)** · [Попробовать демо](https://ggawaper.github.io/hyundai-tv-remote/) · [Выбрать способ подключения](guide/devices.md) · [Решить проблему](guide/help.md) · [Собрать из исходников](guide/build.md)
 
 | Smart | Полный | Курсор |
 |:---:|:---:|:---:|
