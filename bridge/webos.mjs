@@ -47,6 +47,14 @@ export async function webos(ip){
   buttons.onerror=()=>{clearTimeout(timer);reject(Error('Кнопки LG недоступны'))};
  });
  return {
+  async inputs(){
+   const list=await request('tv/getExternalInputList');
+   return (list.devices||[]).filter(d=>d.id).map(d=>({id:d.id,title:d.label||d.id}));
+  },
+  async input(id){
+   if(!(await this.inputs()).some(d=>d.id===id))throw Error('Обновите список входов');
+   return request('tv/switchInput',{inputId:id});
+  },
   async apps(){
    try{
     const reply=await request('com.webos.applicationManager/listLaunchPoints');

@@ -48,6 +48,9 @@
 <button data-key="RED" aria-label="Красная"></button><button data-key="GREEN" aria-label="Зелёная"></button><button data-key="YELLOW" aria-label="Жёлтая"></button><button data-key="BLUE" aria-label="Синяя"></button>
 </section>
 </main>
+<dialog id="sources"><button class="close" aria-label="Закрыть">×</button><h2>Источник сигнала</h2>
+<p id="sourceStatus"></p><div id="sourceList"></div>
+<button id="tvInputs">Открыть меню на ТВ</button></dialog>
 <dialog id="keys"><button class="close" aria-label="Закрыть">×</button><h2>Кнопки ТВ</h2></dialog>
 <dialog id="pairing"><button class="close" aria-label="Закрыть">×</button><h2>Кнопки Android TV</h2>
 <p id="pairInfo"></p><form id="pairForm"><input id="pairCode" aria-label="Код Android TV" autocapitalize="characters" maxlength="6" autocomplete="off" placeholder="6 символов с экрана ТВ" required pattern="[0-9a-fA-F]{6}"><button class="primary">Подтвердить</button></form>

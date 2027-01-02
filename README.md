@@ -1,8 +1,8 @@
 # ТВ Пульт
 
-Пульт для телевизора на Android-смартфоне, планшете или в браузере. Можно переключаться между телевизорами, вводить текст с телефона, запускать приложения и управлять курсором в браузере ТВ. Набор функций зависит от платформы и способа подключения.
+Пульт для телевизора на Android, iPhone, iPad или в браузере. Можно переключаться между телевизорами, вводить текст с телефона, запускать приложения и управлять курсором в браузере ТВ. Набор функций зависит от платформы и способа подключения.
 
-**[Сайт проекта](https://ggawaper.github.io/tv-remote/)** · **[Скачать версию 0.11.0](https://github.com/ggawaper/tv-remote/releases/tag/v0.11.0)** · [Попробовать демо](https://ggawaper.github.io/hyundai-tv-remote/) · [Выбрать способ подключения](guide/devices.md) · [Решить проблему](guide/help.md) · [Собрать из исходников](guide/build.md)
+**[Сайт проекта](https://ggawaper.github.io/tv-remote/)** · **[Скачать приложения](https://github.com/ggawaper/tv-remote/releases/tag/v0.12.0)** · [Попробовать демо](https://ggawaper.github.io/hyundai-tv-remote/) · [Выбрать способ подключения](guide/devices.md) · [Решить проблему](guide/help.md) · [Собрать из исходников](guide/build.md)
 
 | Smart | Полный | Курсор |
 |:---:|:---:|:---:|
@@ -14,12 +14,13 @@
 
 | Файл | Куда установить | Когда нужен |
 |---|---|---|
-| [TVRemote 0.11.0](https://github.com/ggawaper/tv-remote/releases/download/v0.11.0/TVRemote-0.11.0.apk) | Телефон или планшет с Android 8+ | Основной пульт. Для Bluetooth нужен Android 9+ и поддержка профиля HID для режима клавиатуры |
-| [TVReceiver 0.13.0](https://github.com/ggawaper/tv-remote/releases/download/v0.11.0/TVReceiver-0.13.0.apk) | Телевизор или приставка с Android 8+ | Веб-пульт, каталог приложений, Bluetooth-приёмник и помощник курсора |
-| [TV Bridge для Windows](https://github.com/ggawaper/tv-remote/releases/download/v0.11.0/TV-Bridge-Windows.zip) | ПК с Node.js 24 | Samsung, LG, Apple TV, VIDAA и совместимые Яндекс ТВ и Салют ТВ |
-| [Скрипт курсора](https://github.com/ggawaper/tv-remote/releases/download/v0.11.0/start-mouse.ps1) | ПК с PowerShell и ADB | Дополнительное управление мышью на Android TV |
+| [TVRemote 0.12.0](https://github.com/ggawaper/tv-remote/releases/download/v0.12.0/TVRemote-0.12.0.apk) | Телефон или планшет с Android 8+ | Основной пульт. Для Bluetooth нужен Android 9+ и поддержка профиля HID для режима клавиатуры |
+| [TVRemote 1.3.0 для iOS](https://github.com/ggawaper/tv-remote/releases/download/v0.12.0/TVRemote-1.3.0.ipa) | iPhone или iPad с iOS/iPadOS 17+ | Неподписанный IPA. [Установка через Sideloadly](guide/ios.md) |
+| [TVReceiver 0.14.0](https://github.com/ggawaper/tv-remote/releases/download/v0.12.0/TVReceiver-0.14.0.apk) | Телевизор или приставка с Android 8+ | Веб-пульт, каталог приложений, Bluetooth-приёмник и помощник курсора |
+| [TV Bridge для Windows](https://github.com/ggawaper/tv-remote/releases/download/v0.12.0/TV-Bridge-Windows.zip) | ПК с Node.js 24 | Samsung, LG, Apple TV, VIDAA и совместимые Яндекс ТВ и Салют ТВ |
+| [Скрипт курсора](https://github.com/ggawaper/tv-remote/releases/download/v0.12.0/start-mouse.ps1) | ПК с PowerShell и ADB | Дополнительное управление мышью на Android TV |
 
-Это тестовые APK с отладочной подписью. Перед установкой можно [сверить контрольные суммы](guide/build.md). Для iPhone и iPad используйте Safari. Нативного IPA в этом репозитории нет.
+Это тестовые APK с отладочной подписью. Перед установкой можно [сверить контрольные суммы](guide/build.md). На iPhone и iPad доступны приложение через Sideloadly и веб-пульт в Safari. Исходники iOS остаются приватными.
 
 ## Первый запуск на Android TV или Google TV
 
@@ -51,6 +52,10 @@
 4. Если веб-пульт предлагает **Показать код на ТВ** для дополнительных клавиш, запросите код и введите шесть символов Android TV. Затем повторите команду.
 
 GitHub Pages открывает демо и страницу перехода. Управление выполняется на локальной странице. При смене IP обновите закладку. Для работы пульта нужна связь с телевизором или ПК.
+
+## Выбор источника
+
+Откройте «Ещё → Источник» или «Полный → Источник». На узком экране веб-пульта используйте «123 · ТВ → Источник». Приёмник 0.14.0 передаёт названия доступных входов, включая HDMI и AV. Чтобы переключиться, нажмите название входа. На Android TV без приёмника список стандартных команд может отличаться от реальных разъёмов. Если команда не сработала, выберите «Меню на ТВ».
 
 ## Ежедневное управление
 

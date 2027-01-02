@@ -67,6 +67,7 @@ function setup(){
 async function request(op,data={}){
  if(demo && op!=='pair'){
   if(op==='pointer')return {};
+  if(op==='inputs')return {inputs:['ТВ · Каналы','HDMI 1','HDMI 2','HDMI 3','AV'].map(title=>({id:title,title}))};
   if(op==='apps')return {apps:['YouTube','Кинопоиск','VK Видео','Wink','Смотрим','Иви'].map(title=>({id:title,title}))};
   if(op==='focus')return {field:1};
   toast('Демо · '+(data.key||data.id||data.text||'Готово'));return {};
@@ -193,8 +194,44 @@ function command(op,data){
   }
  }).catch(report);
 }
+const sources=$('#sources'),sourceList=$('#sourceList'),sourceStatus=$('#sourceStatus');
+let inputRequest=0;
+sources.onclose=()=>{inputRequest++};
+$('#tvInputs').onclick=()=>{sources.close();command('key',{key:'INPUT_HUB'})};
+async function chooseInput(){
+ if(!demo&&!token)return setup();
+ if(keys.open)keys.close();
+ const serial=++inputRequest;
+ sourceList.replaceChildren();
+ sourceStatus.textContent='Загрузка входов…';
+ sources.showModal();
+ try{
+  const {inputs}=await request('inputs');
+  if(serial!==inputRequest||!sources.open)return;
+  for(const item of inputs||[]){
+   if(!item.id||!item.title)continue;
+   const b=document.createElement('button');
+   b.textContent=item.title;
+   b.onclick=async()=>{
+    sourceList.inert=true;
+    sourceStatus.textContent='Переключение…';
+    try{
+     await request('input',{id:item.id});
+     if(serial===inputRequest)sources.close();
+    }catch(e){if(serial===inputRequest)sourceStatus.textContent=e.message}
+    finally{if(serial===inputRequest)sourceList.inert=false}
+   };
+   sourceList.append(b);
+  }
+  sourceList.inert=false;
+  sourceStatus.textContent=sourceList.childElementCount?'Выберите вход':'Список недоступен. Используйте меню телевизора.';
+ }catch(e){
+  if(serial===inputRequest)sourceStatus.textContent='Нет списка входов. Проверьте обновление приёмника или откройте меню ТВ.';
+ }
+}
 for(const b of document.querySelectorAll('[data-key]')){
  const key=b.dataset.key,press=(ms=0)=>{
+  if(key==='INPUT_HUB')return chooseInput();
   if(document.body.classList.contains('mouse')&&b.closest('#pad')){
    if(key==='ENTER')return point('click');
    const step=ms===0 ? .004 : Math.min(.022,.005+ms/50000);

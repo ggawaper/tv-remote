@@ -6,6 +6,7 @@ import android.content.*;
 import android.content.pm.*;
 import android.os.*;
 import android.media.AudioManager;
+import android.media.tv.*;
 import android.view.KeyEvent;
 import android.view.accessibility.*;
 import app.remote.link.Wire;
@@ -272,6 +273,57 @@ public class Receiver extends AccessibilityService implements SharedPreferences.
         return focus;
     }
 
+    // Never open a URI supplied by a remote client. Resolve IDs again on selection.
+    private JSONObject inputs(String selected) throws JSONException {
+        JSONObject reply=new JSONObject();
+        JSONArray list=new JSONArray();
+        try {
+            TvInputManager manager=getSystemService(TvInputManager.class);
+            if(manager==null)return reply.put("error","Список входов недоступен");
+            boolean tuner=false;
+            Map<String,Integer> counts=new HashMap<>();
+            List<TvInputInfo> ports=new ArrayList<>();
+            for(TvInputInfo info:manager.getTvInputList()){
+                if(info.getParentId()!=null || info.isHidden(this))continue;
+                if(info.getType()==TvInputInfo.TYPE_TUNER){tuner=true;continue;}
+                if(info.isPassthroughInput())ports.add(info);
+            }
+            ports.sort(Comparator.comparing(TvInputInfo::getId));
+            if(tuner)list.put(new JSONObject().put("id","tuner").put("title","ТВ · Каналы"));
+            android.net.Uri uri=tuner && "tuner".equals(selected)?TvContract.Channels.CONTENT_URI:null;
+            for(TvInputInfo info:ports){
+                String id=info.getId();
+                if(id.equals(selected))uri=TvContract.buildChannelUriForPassthroughInput(id);
+                CharSequence alias=info.loadCustomLabel(this);
+                CharSequence label=info.loadLabel(this);
+                String kind=switch(info.getType()){
+                    case TvInputInfo.TYPE_HDMI -> "HDMI";
+                    case TvInputInfo.TYPE_COMPOSITE -> "AV";
+                    case TvInputInfo.TYPE_COMPONENT -> "Компонентный";
+                    case TvInputInfo.TYPE_DISPLAY_PORT -> "DisplayPort";
+                    case TvInputInfo.TYPE_VGA -> "VGA";
+                    default -> "Вход";
+                };
+                String title=label==null||label.length()==0?kind:label.toString();
+                if(!title.toUpperCase(Locale.ROOT).contains(kind.toUpperCase(Locale.ROOT)))title=kind+" · "+title;
+                if(alias!=null&&alias.length()>0&&!title.equalsIgnoreCase(alias.toString())){
+                    if(kind.equals("AV"))title=alias.toString().equalsIgnoreCase("AV")?"AV":"AV · "+alias;
+                    else title+=" · "+alias;
+                }
+                int index=counts.merge(title,1,Integer::sum);
+                if(index>1)title+=" ("+index+")";
+                list.put(new JSONObject().put("id",id).put("title",title));
+            }
+            if(selected==null)return reply.put("ok",true).put("inputs",list);
+            if(uri==null)return reply.put("error","Вход недоступен. Обновите список");
+            String mime="tuner".equals(selected)?TvContract.Channels.CONTENT_TYPE:TvContract.Channels.CONTENT_ITEM_TYPE;
+            startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(uri,mime).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return reply.put("ok",true);
+        }catch(RuntimeException e){
+            return reply.put("error","Используйте меню источников на телевизоре");
+        }
+    }
+
     private JSONObject handle(JSONObject request) throws JSONException {
         JSONObject result = new JSONObject();
         switch (request.getString("op")) {
@@ -292,6 +344,8 @@ public class Receiver extends AccessibilityService implements SharedPreferences.
                 }else if (!remoteKey(key))
                     return result.put("error","Телевизор не поддерживает эту кнопку");
             }
+            case "inputs" -> {return inputs(null);}
+            case "input" -> {return inputs(request.getString("id"));}
             case "apps" -> {
                 JSONArray list = new JSONArray();
                 for (Map.Entry<String,ResolveInfo> entry : available().entrySet()) {

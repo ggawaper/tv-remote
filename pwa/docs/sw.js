@@ -1,4 +1,4 @@
-const cache='tv-remote-v8';
+const cache='tv-remote-v9';
 const files=['./','./index.html','./style.css','./app.js','./manifest.webmanifest','./192.png','./512.png','./180.png'];
 self.oninstall=e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(files)).then(()=>self.skipWaiting()));
 self.onactivate=e=>e.waitUntil(self.clients.claim());

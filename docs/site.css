@@ -104,3 +104,8 @@ h1{font-size:clamp(45px,10.7vw,68px);margin:18px 0}.copy p{margin:auto;max-width
 article h3{margin:0}h3,strong,summary{font-size:18px}.downloads a{gap:14px;padding:18px 14px}.downloads p{font-size:14px}footer .brand{width:100%}.copy p{font-size:16px}.cta{padding:0 14px;gap:7px}.actions{gap:10px}.options button{padding:9px;font-size:14px}small{font-size:13px}.features,.downloads{margin-top:22px}li{padding-left:50px}li:before{width:34px;height:34px}}
 @media(max-width:370px){.actions{flex-direction:column}.cta{width:100%}.github{font-size:0;gap:0}.options button{font-size:13px;padding:7px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.copy small a{color:var(--mint);text-underline-offset:3px;text-decoration:underline}
+.actions{flex-wrap:wrap;gap:10px}
+.actions .cta{font-size:16px;padding:0 18px;gap:8px}
+@media(min-width:801px) and (max-width:1090px){.actions .cta{font-size:14px;padding:0 12px;gap:5px}.actions{gap:7px}}
+@media(max-width:530px){.actions{display:grid;grid-template-columns:repeat(2,1fr)}.actions .cta{font-size:15px;padding:0 8px}.actions .cta:last-child{grid-column:1/-1}.copy small{display:block;max-width:290px;margin:auto}.copy small a{white-space:nowrap}.downloads small{overflow-wrap:anywhere}}

@@ -36,6 +36,8 @@ export function homeAssistant(mode,env,request=fetch){
  const media=(action,data={})=>api('services/media_player/'+action,{entity_id:player,...data});
  let sources=[];
  return {
+  inputs(){return this.apps()},
+  input(id){return this.launch(id)},
   async apps(){
    const state=await api('states/'+player);
    if(state.state==='unavailable')throw Error('Телевизор недоступен в Home Assistant');

@@ -371,6 +371,7 @@ public class MainActivity extends Activity implements WebOs.Events, AndroidTv.Ev
     }
 
     private void disconnect() {
+        closeInputs();
         stopRepeat();
         closeCursor();
         ui.removeCallbacks(checkFocus);
@@ -646,7 +647,101 @@ public class MainActivity extends Activity implements WebOs.Events, AndroidTv.Ev
     }
 
     private Button key(LinearLayout parent,String title,String code) {
-        return button(parent,title,() -> press(code));
+        return button(parent,title,code.equals("INPUT_HUB")?this::inputMenu:()->press(code));
+    }
+
+    private AlertDialog inputsDialog;
+    private CursorLink inputLink;
+    private void closeInputs(){
+        if(inputsDialog!=null)inputsDialog.dismiss();
+        inputsDialog=null;
+        if(inputLink!=null)inputLink.close();
+        inputLink=null;
+    }
+    private void inputMenu(){
+        if(!ready()){devices();return;}
+        stopRepeat();
+        if(editor!=null&&editor.isShowing())editor.dismiss();
+        closeInputs();
+        LinearLayout box=group(true);
+        box.setPadding(dp(16),dp(8),dp(16),dp(12));
+        TextView hint=label("Загрузка входов…");
+        add(box,hint,-1);
+        LinearLayout rows=group(true);
+        box.addView(rows);
+        ScrollView scroll=new ScrollView(this);
+        scroll.addView(box);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Источник сигнала").setView(scroll)
+                .setNegativeButton("Отмена",null)
+                .setNeutralButton("Меню на ТВ",(d,w)->press("INPUT_HUB")).show();
+        inputsDialog=dialog;
+        dialog.setOnDismissListener(d->{if(inputsDialog==dialog){
+            inputsDialog=null;
+            if(inputLink!=null)inputLink.close();
+            inputLink=null;
+        }});
+        boolean direct=androidMode&&!bridgeMode&&!bluetoothMode&&!irMode();
+        Runnable basic=()->{
+            if(inputsDialog!=dialog)return;
+            rows.removeAllViews();
+            if(!direct){
+                hint.setText("Этот режим не передаёт список входов. Откройте меню на ТВ и выберите источник стрелками.");
+                return;
+            }
+            hint.setText("Стандартные команды Android TV. Набор разъёмов зависит от модели.");
+            String[] titles={"ТВ · Каналы","HDMI 1","HDMI 2","HDMI 3","HDMI 4","AV 1","AV 2","Компонентный 1","Компонентный 2","VGA"};
+            String[] codes={"TV","TV_INPUT_HDMI_1","TV_INPUT_HDMI_2","TV_INPUT_HDMI_3","TV_INPUT_HDMI_4",
+                "TV_INPUT_COMPOSITE_1","TV_INPUT_COMPOSITE_2","TV_INPUT_COMPONENT_1","TV_INPUT_COMPONENT_2","TV_INPUT_VGA_1"};
+            for(int i=0;i<codes.length;i++){
+                String code=codes[i];
+                button(rows,titles[i],()->{dialog.dismiss();press(code);});
+            }
+        };
+        boolean lg=!bluetoothMode&&!irMode()&&!androidMode&&!bridgeMode;
+        java.util.function.Consumer<JSONObject> reply=response->{
+            if(inputsDialog!=dialog)return;
+            JSONArray items=response==null?null:response.optJSONArray(lg?"devices":"inputs");
+            if(items==null||items.length()==0){basic.run();return;}
+            rows.removeAllViews();
+            hint.setText("Выберите вход");
+            for(int i=0;i<items.length();i++){
+                JSONObject item=items.optJSONObject(i);
+                if(item==null)continue;
+                String id=item.optString("id","");
+                if(id.isEmpty())continue;
+                String title=item.optString(lg?"label":"title",id);
+                if(lg&&!title.equalsIgnoreCase(id))title=id+" · "+title;
+                button(rows,title,()->{
+                    if(inputsDialog!=dialog||!rows.isEnabled())return;
+                    rows.setEnabled(false);hint.setText("Переключение…");
+                    java.util.function.Consumer<JSONObject> done=result->{
+                        if(inputsDialog!=dialog)return;
+                        if(result!=null&&(lg||result.optBoolean("ok"))){dialog.dismiss();return;}
+                        rows.setEnabled(true);
+                        hint.setText("ТВ не подтвердил переключение. Попробуйте «Меню на ТВ».");
+                    };
+                    if(lg)tv.request("tv/switchInput",json("inputId",id),done);
+                    else if(bluetoothMode)receiver.request(json("op","input","id",id),done);
+                    else{
+                        inputLink.close();
+                        inputLink=new CursorLink(null,ip,inputToken(),done);
+                        inputLink.send(json("op","input","id",id));
+                    }
+                });
+            }
+            if(rows.getChildCount()==0)basic.run();
+        };
+        if(lg)tv.request("tv/getExternalInputList",json(),reply);
+        else if(bluetoothMode&&receiver!=null&&receiverAvailable)receiver.request(json("op","inputs"),reply);
+        else if((direct||bridgeMode)&&inputToken()!=null){
+            inputLink=new CursorLink(null,ip,inputToken(),reply);
+            inputLink.send(json("op","inputs"));
+        }else basic.run();
+    }
+    private String inputToken(){
+        String token=Devices.read(prefs,(bridgeMode?"bridge:":"pointer:")+ip);
+        if(token==null&&!bridgeMode)token=Devices.read(prefs,"bridge:"+ip);
+        return token;
     }
 
     private boolean lgPlaying;

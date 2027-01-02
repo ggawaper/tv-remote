@@ -50,10 +50,12 @@ export function server(tv,mode,issue){
    if(!tokens.has(req.headers['x-remote-token']))return reply({ok:false,auth:true,error:'Введите код с ПК'},401);
    if(data.op==='focus')return ok({field:0});
    if(data.op==='apps')return ok({apps:await tv.apps()});
-   if(!['key','launch'].includes(data.op))return reply({ok:false,error:'Функция недоступна через мост'});
+   if(data.op==='inputs')return ok({inputs:tv.inputs?await tv.inputs():[]});
+   if(data.op==='input'&&typeof tv.input!=='function')return reply({ok:false,error:'Выберите источник на ТВ'});
+   if(!['key','launch','input'].includes(data.op))return reply({ok:false,error:'Функция недоступна через мост'});
    if(queued>=6)throw Error('Дождитесь ответа ТВ');
    queued++;
-   const run=chain.then(()=>data.op==='key'?tv.key(data.key):tv.launch(data.id));
+   const run=chain.then(()=>data.op==='key'?tv.key(data.key):data.op==='input'?tv.input(data.id):tv.launch(data.id));
    chain=run.catch(()=>{});
    try{await run;return ok({})}finally{queued--}
   }catch(e){reply({ok:false,error:/^(Home Assistant|Эта кнопка|Связь с (Samsung|LG)|LG |Обновите список|Телевизор недоступен)/.test(e.message)?e.message:'Ошибка команды. Проверьте подключение ТВ на ПК'})}

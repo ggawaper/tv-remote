@@ -7,15 +7,19 @@
 Скачайте файл `SHA256SUMS.txt` и нужный APK или ZIP из одного выпуска. В PowerShell из папки загрузки выполните команды ниже. Сравните результат с соответствующей строкой в файле. При несовпадении не устанавливайте файл.
 
 ```powershell
-Get-FileHash .\TVRemote-0.11.0.apk -Algorithm SHA256
+Get-FileHash .\TVRemote-0.12.0.apk -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 
 Проверить подпись можно утилитой apksigner из Android SDK Build Tools.
 
 ```powershell
-apksigner verify --verbose --print-certs TVRemote-0.11.0.apk
+apksigner verify --verbose --print-certs TVRemote-0.12.0.apk
 ```
+
+## iOS и iPadOS
+
+Выпуск содержит готовый IPA для arm64. Его контрольную сумму проверяйте до подписи. Исходный код iOS в публичную сборку не входит. [Установка на устройство](ios.md).
 
 ## Подготовить сборку Android
 

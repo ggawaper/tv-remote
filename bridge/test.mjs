@@ -20,6 +20,8 @@ for(const [mode,key,expected] of [['tizen','BACK','KEY_RETURN'],['yaos','ENTER',
   assert.ok(call.endsWith(mode==='lg'?'webostv/button':'remote/send_command'));
   await assert.rejects(tv.launch('other'));
   await tv.launch('YouTube');
+  assert.equal((await tv.inputs())[0].id,'YouTube');
+  await tv.input('YouTube');
   assert.equal(body.source,'YouTube');
   await tv.key('POWER');assert.ok(call.endsWith('media_player/turn_off'));
  });
@@ -63,7 +65,7 @@ test('Samsung and LG socket handshake and remote key',async t=>{
    if(!raw.startsWith('{'))return;
    const msg=JSON.parse(raw);
    if(msg.type==='register')this.receive({type:'registered'});
-   else if(msg.uri)this.receive({type:'response',id:msg.id,payload:{socketPath:'ws://192.168.1.2:3000/input',launchPoints:[{title:'App',id:'a'}]}});
+   else if(msg.uri)this.receive({type:'response',id:msg.id,payload:{socketPath:'ws://192.168.1.2:3000/input',devices:[{label:'PC',id:'HDMI_2'}],launchPoints:[{title:'App',id:'a'}]}});
   }
  }
  const old=globalThis.WebSocket;
@@ -77,6 +79,10 @@ test('Samsung and LG socket handshake and remote key',async t=>{
  await lg.key('ENTER');
  assert.equal(sockets.at(-1).last,'type:button\nname:ENTER\n\n');
  assert.equal((await lg.apps())[0].id,'a');
+ assert.deepEqual(await lg.inputs(),[{title:'PC',id:'HDMI_2'}]);
+ await assert.rejects(lg.input('HDMI_3'));
+ await lg.input('HDMI_2');
+ assert.equal(JSON.parse(sockets[1].last).payload.inputId,'HDMI_2');
  await lg.launch('a');
  assert.equal(JSON.parse(sockets[1].last).payload.id,'a');
 });
